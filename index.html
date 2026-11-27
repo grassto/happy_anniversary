@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6efe3" />
+  <meta name="description" content="第五年 · 木婚 — 一封写给你的信" />
+  <title>第五年 · 木婚 | 写给你的信</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    /* ---------------------------------------------------------------
+       配色与基础排版：木婚自然温暖（森绿 / 米白 / 木棕 / 暖金）
+       --------------------------------------------------------------- */
+    :root {
+      --bg: #f6efe3;
+      --bg-deep: #e9dcc6;
+      --paper: #fffaf0;
+      --ink: #3f3126;
+      --muted: #8a7661;
+      --wood: #7a5b3e;
+      --wood-dark: #4b3526;
+      --moss: #6f7f57;
+      --gold: #c9a227;
+      --shadow: 0 18px 45px rgba(74, 50, 29, 0.16);
+      --radius: 24px;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.8;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.9), transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(201, 162, 39, 0.1), transparent 42%),
+        repeating-linear-gradient(90deg, rgba(122, 91, 62, 0.035) 0 2px, transparent 2px 16px),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    img { display: block; max-width: 100%; }
+
+    /* 顶部阅读进度 */
+    .progress {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 50;
+      background: rgba(122, 91, 62, 0.1);
+    }
+    .progress__bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--moss), var(--gold));
+      transition: width 0.15s linear;
+    }
+
+    /* 背景粒子层 */
+    #ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .page { position: relative; z-index: 1; }
+
+    .section {
+      min-height: 100svh;
+      padding: clamp(56px, 9vh, 100px) clamp(20px, 5vw, 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 4vh, 42px);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .section.is-visible { opacity: 1; transform: none; }
+    .section[hidden] { display: none !important; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(0.72rem, 2.6vw, 0.82rem);
+      letter-spacing: 0.22em;
+      color: var(--moss);
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; line-height: 1.35; }
+    h2 { font-size: clamp(1.85rem, 6.4vw, 3.1rem); letter-spacing: 0.04em; }
+    h3 { font-size: clamp(1.2rem, 4.2vw, 1.65rem); }
+    p { margin: 0; }
+
+    .lead {
+      max-width: 36em;
+      color: var(--muted);
+      font-size: clamp(0.92rem, 3.4vw, 1.05rem);
+      text-align: center;
+    }
+
+    .section-head { text-align: center; display: grid; gap: 14px; }
+    .section-head .eyebrow { justify-content: center; }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 30px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #fffaf0;
+      font-family: var(--serif);
+      font-size: clamp(0.98rem, 3.6vw, 1.08rem);
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, var(--moss), var(--wood));
+      box-shadow: 0 12px 26px rgba(75, 53, 38, 0.24);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(75, 53, 38, 0.3); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible, input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+    /* SVG g 元素点击后会被浏览器画出黑色矩形焦点框，这里用年轮自身高亮替代 */
+    .ring:focus { outline: none; }
+    .ring:focus-visible circle { stroke: var(--gold); opacity: 1; stroke-width: 21; }
+
+    .link-btn {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-size: 0.88rem;
+      min-height: 44px;
+    }
+
+    /* ---------------------------------------------------------------
+       封面
+       --------------------------------------------------------------- */
+    #cover { position: relative; overflow: hidden; }
+
+    .cover-rings {
+      position: absolute;
+      width: min(86vw, 520px);
+      height: min(86vw, 520px);
+      opacity: 0.2;
+      animation: breathe 9s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.04) rotate(3deg); }
+    }
+
+    .cover-content { position: relative; text-align: center; display: grid; gap: 18px; justify-items: center; }
+    .cover-content h1 {
+      font-size: clamp(3rem, 15vw, 6.6rem);
+      letter-spacing: 0.12em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
+    }
+    .cover-content h1 span { color: var(--moss); }
+    .cover-sub { font-family: var(--serif); font-size: clamp(1.05rem, 4.6vw, 1.5rem); letter-spacing: 0.3em; color: var(--wood); }
+    .cover-meta { font-size: clamp(0.72rem, 2.8vw, 0.88rem); letter-spacing: 0.24em; color: var(--muted); }
+    .cover-note { font-size: 0.78rem; color: var(--muted); opacity: 0.85; }
+
+    /* ---------------------------------------------------------------
+       年轮时间轴
+       --------------------------------------------------------------- */
+    .ring-layout { width: min(100%, 720px); display: grid; gap: 30px; justify-items: center; }
+
+    .tree-rings { width: min(80vw, 330px); height: auto; overflow: visible; filter: drop-shadow(0 12px 22px rgba(75, 53, 38, 0.12)); }
+    .ring circle {
+      fill: none;
+      stroke: var(--wood);
+      stroke-width: 17;
+      opacity: 0.26;
+      cursor: pointer;
+      transition: stroke 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease;
+      pointer-events: stroke;
+    }
+    .ring:hover circle { opacity: 0.5; }
+    .ring.active circle { stroke: var(--gold); opacity: 0.95; stroke-width: 21; }
+    .ring-core { fill: var(--paper); stroke: var(--moss); stroke-width: 2; }
+    .ring-core-text { font-family: var(--serif); font-size: 26px; fill: var(--wood-dark); text-anchor: middle; dominant-baseline: central; }
+
+    .ring-detail {
+      width: 100%;
+      min-height: 168px;
+      padding: clamp(22px, 5vw, 34px);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.78);
+      border: 1px solid rgba(122, 91, 62, 0.14);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+    .ring-detail.swap { animation: fadeSwap 0.4s ease; }
+    @keyframes fadeSwap { from { opacity: 0.35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .ring-year { font-size: 0.8rem; letter-spacing: 0.2em; color: var(--moss); }
+    .ring-detail p { color: var(--muted); font-size: clamp(0.9rem, 3.4vw, 1rem); }
+
+    /* ---------------------------------------------------------------
+       Then & Now 对比
+       --------------------------------------------------------------- */
+    .compare-frame {
+      position: relative;
+      width: min(100%, 680px);
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--bg-deep);
+    }
+    .compare-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .compare-new { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+    .compare-handle::after {
+      content: "↔";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      color: var(--wood);
+      font-size: 1.1rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+    #compareRange {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .compare-labels {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .compare-labels span {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.85);
+      color: var(--wood-dark);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+    }
+
+    /* ---------------------------------------------------------------
+       问答解锁
+       --------------------------------------------------------------- */
+    .card {
+      width: min(100%, 560px);
+      padding: clamp(30px, 6vw, 52px);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 240, 0.86);
+      border: 1px solid rgba(122, 91, 62, 0.16);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 18px;
+      text-align: center;
+    }
+    .question-form { display: grid; gap: 12px; text-align: left; }
+    .question-form label { font-family: var(--serif); font-size: 1.05rem; }
+    .question-form input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      font-size: 16px; /* 防止 iOS 自动放大 */
+      color: var(--ink);
+      border: 1px solid rgba(122, 91, 62, 0.28);
+      border-radius: 14px;
+      background: #fffdf8;
+      outline: none;
+    }
+    .question-form input:focus { border-color: var(--moss); }
+    .question-form .btn { justify-self: center; margin-top: 6px; }
+    .feedback { min-height: 1.6em; font-size: 0.88rem; color: var(--moss); text-align: center; }
+    .hint { font-size: 0.86rem; color: var(--muted); }
+
+    /* ---------------------------------------------------------------
+       信封与打字机信件
+       --------------------------------------------------------------- */
+    .envelope {
+      position: relative;
+      width: min(88vw, 430px);
+      height: 270px;
+      cursor: pointer;
+      perspective: 900px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(150deg, #f4e4c8, #e7d2ae);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(122, 91, 62, 0.2);
+      overflow: hidden;
+    }
+    .envelope-body::before,
+    .envelope-body::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 72%;
+      height: 72%;
+      background: rgba(255, 250, 240, 0.45);
+    }
+    .envelope-body::before { left: -14%; transform: rotate(18deg); }
+    .envelope-body::after { right: -14%; transform: rotate(-18deg); }
+    .envelope-flap {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 58%;
+      background: linear-gradient(180deg, #f8ecd6, #e9d6b4);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 18px 18px 0 0;
+    }
+    .envelope.is-open .envelope-flap { transform: rotateX(180deg); }
+    .envelope.is-open { opacity: 0; transform: translateY(-20px) scale(0.96); pointer-events: none; }
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff6e9;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      background: radial-gradient(circle at 35% 30%, #c96b5b, #8f3c31 70%);
+      box-shadow: 0 8px 18px rgba(110, 45, 36, 0.32), inset 0 0 0 4px rgba(255, 255, 255, 0.12);
+      z-index: 2;
+    }
+    .envelope-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 22px;
+      text-align: center;
+      font-family: var(--serif);
+      color: var(--wood-dark);
+      letter-spacing: 0.18em;
+      z-index: 2;
+    }
+
+    .letter-paper {
+      width: min(100%, 680px);
+      padding: clamp(28px, 6vw, 56px);
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(122, 91, 62, 0.07) 31px 32px),
+        var(--paper);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(122, 91, 62, 0.16);
+      animation: paperIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    @keyframes paperIn { from { opacity: 0; transform: translateY(28px) rotate(-1deg); } to { opacity: 1; transform: none; } }
+    .letter-paper[hidden] { display: none !important; }
+    .paper-head {
+      font-family: var(--serif);
+      font-size: 0.86rem;
+      letter-spacing: 0.24em;
+      color: var(--moss);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(122, 91, 62, 0.18);
+    }
+    .type-target {
+      white-space: pre-wrap;
+      font-family: var(--serif);
+      font-size: clamp(1rem, 3.9vw, 1.12rem);
+      line-height: 2.05;
+      min-height: 3em;
+    }
+    .type-target.is-typing::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin-left: 3px;
+      vertical-align: -0.15em;
+      background: var(--wood);
+      animation: blink 0.9s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .letter-actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+    .next-wrap { width: min(100%, 680px); display: flex; justify-content: flex-end; }
+
+    /* ---------------------------------------------------------------
+       结尾
+       --------------------------------------------------------------- */
+    .ending-card { width: min(100%, 640px); display: grid; gap: 26px; justify-items: center; text-align: center; }
+    .counter {
+      font-family: var(--serif);
+      font-size: clamp(1.35rem, 6vw, 2.5rem);
+      color: var(--wood-dark);
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+    }
+    .ending-line { font-family: var(--serif); font-size: clamp(1.05rem, 4vw, 1.35rem); color: var(--moss); }
+    .ending-photo {
+      width: min(100%, 520px);
+      padding: 10px 10px 44px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      border-radius: 6px;
+      transform: rotate(-1.5deg);
+    }
+    .ending-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+
+    /* ---------------------------------------------------------------
+       手机端微调
+       --------------------------------------------------------------- */
+    @media (max-width: 640px) {
+      .section { justify-content: flex-start; padding-top: clamp(72px, 12vh, 100px); padding-bottom: 72px; }
+      #cover { justify-content: center; padding-top: 60px; }
+      .tree-rings { width: min(84vw, 300px); }
+      .ring-detail { min-height: 150px; }
+      .compare-frame { aspect-ratio: 1 / 1; }
+      .envelope { height: 230px; }
+      .wax-seal { width: 64px; height: 64px; top: 46%; }
+      .letter-actions, .next-wrap { justify-content: center; }
+      .ending-photo { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      #ambient { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+
+  <!-- 背景音乐：路径在下方 CONFIG.musicSrc 中替换。浏览器要求由点击触发播放。 -->
+  <audio id="bgm" loop preload="auto"></audio>
+
+  <main class="page">
+    <!-- ============ 封面 ============ -->
+    <section id="cover" class="section is-visible">
+      <svg class="cover-rings" viewBox="0 0 400 400" aria-hidden="true">
+        <g fill="none" stroke="#7a5b3e" stroke-width="10">
+          <circle cx="200" cy="200" r="178" /><circle cx="200" cy="200" r="148" />
+          <circle cx="200" cy="200" r="118" /><circle cx="200" cy="200" r="88" />
+          <circle cx="200" cy="200" r="58" />
+        </g>
+      </svg>
+
+      <div class="cover-content">
+        <span class="eyebrow">Fifth Anniversary · Wood</span>
+        <h1>第<span>五</span>年</h1>
+        <p class="cover-sub">木婚 · 写给你的信</p>
+        <p class="cover-meta" id="coverMeta">EST. 2021 · 一起走到今天</p>
+        <button class="btn" id="openBtn" type="button">点击开启</button>
+        <p class="cover-note">点击后音乐会响起，建议戴上耳机</p>
+      </div>
+    </section>
+
+    <!-- ============ 年轮时间轴 ============ -->
+    <section id="memories" class="section" hidden>
+      <div class="section-head">
+        <span class="eyebrow">01 / 我们的年轮</span>
+        <h2>五年，长成一棵树</h2>
+        <p class="lead">由外向内，一圈是一年。点一点，看看那年我们留下了什么。</p>
+      </div>
+
+      <div class="ring-layout">
+        <svg class="tree-rings" viewBox="0 0 320 320" role="group" aria-label="五年年轮，由外向内分别为第一年到第五年">
+          <g class="ring active" data-index="0" role="button" tabindex="0" aria-label="第一年"><circle cx="160" cy="160" r="138" /></g>
+          <g class="ring" data-index="1" role="button" tabindex="0" aria-label="第二年"><circle cx="160" cy="160" r="110" /></g>
+          <g class="ring" data-index="2" role="button" tabindex="0" aria-label="第三年"><circle cx="160" cy="160" r="82" /></g>
+          <g class="ring" data-index="3" role="button" tabindex="0" aria-label="第四年"><circle cx="160" cy="160" r="54" /></g>
+          <g class="ring" data-index="4" role="button" tabindex="0" aria-label="第五年"><circle cx="160" cy="160" r="28" /></g>
+          <circle class="ring-core" cx="160" cy="160" r="17" />
+          <text class="ring-core-text" x="160" y="161">5</text>
+        </svg>
+
+        <div class="ring-detail" id="ringDetail" aria-live="polite">
+          <span class="ring-year" id="ringYear">第 1 年 · 2021</span>
+          <h3 id="ringTitle">示例：我们有了第一个共同的家</h3>
+          <p id="ringText">把这一年的小事写在这里。可以是一次搬家、一顿糊掉的晚饭，或者某个只属于你们的瞬间。</p>
+        </div>
+      </div>
+
+      <button class="btn" id="memoriesNext" type="button">继续 · 那时与现在</button>
+    </section>
+
+    <!-- ============ Then & Now ============ -->
+    <section id="compare" class="section" hidden>
+      <div class="section-head">
+        <span class="eyebrow">02 / 那时与现在</span>
+        <h2>同一张笑脸，不一样的心境</h2>
+        <p class="lead">左右拖动，看看时间在我们身上做了什么。</p>
+      </div>
+
+      <div class="compare-frame">
+        <img id="oldPhoto" alt="以前的合照" />
+        <div class="compare-new" id="newClip"><img id="newPhoto" alt="现在的合照" /></div>
+        <div class="compare-handle" id="compareHandle" aria-hidden="true"></div>
+        <div class="compare-labels"><span>THEN</span><span>NOW</span></div>
+        <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="拖动比较以前和现在的照片" />
+      </div>
+
+      <button class="btn" id="compareNext" type="button">继续 · 去读那封信</button>
+    </section>
+
+    <!-- ============ 问答解锁 ============ -->
+    <section id="unlock" class="section" hidden>
+      <div class="card">
+        <span class="eyebrow" style="justify-self:center">03 / 只有你知道</span>
+        <h2>答对这道题，信才会出现</h2>
+        <p class="hint" id="questionHint">提示：我们的结婚纪念日</p>
+
+        <form class="question-form" id="questionForm">
+          <label for="answer" id="questionLabel">哪一天，我们成了“我们”？</label>
+          <input id="answer" name="answer" type="text" inputmode="text" placeholder="例如：2021-05-20" autocomplete="off" />
+          <button class="btn" type="submit">开启信件</button>
+          <p class="feedback" id="answerFeedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <button class="link-btn" id="previewSkip" type="button" hidden>预览模式：跳过验证</button>
+      </div>
+    </section>
+
+    <!-- ============ 信件 ============ -->
+    <section id="letter" class="section" hidden>
+      <div class="section-head">
+        <span class="eyebrow">04 / 给你的信</span>
+        <h2>有些话，想慢慢说给你听</h2>
+      </div>
+
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="点击拆开信封">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">伍</div>
+        <p class="envelope-label">TO · 我最爱的人</p>
+      </div>
+
+      <article class="letter-paper" id="letterPaper" hidden>
+        <div class="paper-head">第五年 · 一封写给你的信</div>
+        <div class="type-target" id="typeTarget" aria-live="polite"></div>
+        <div class="letter-actions">
+          <button class="link-btn" id="skipType" type="button">跳过动画，直接看全文</button>
+        </div>
+      </article>
+
+      <div class="next-wrap"><button class="btn" id="toEnding" type="button" hidden>继续往下</button></div>
+    </section>
+
+    <!-- ============ 结尾 ============ -->
+    <section id="ending" class="section" hidden>
+      <div class="ending-card">
+        <span class="eyebrow" style="justify-self:center">05 / 还在继续</span>
+        <h2>我们已经一起走过</h2>
+        <p class="counter" id="counter">0000 天 00 时 00 分 00 秒</p>
+        <p class="ending-line">第五年，木已成林。<br />往后的日子，也请多指教。</p>
+        <figure class="ending-photo"><img id="endingPhoto" alt="我们的合照" /></figure>
+        <button class="btn" id="restartBtn" type="button">再读一遍</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ===============================================================
+       ① 你只需要改这里：所有文案、日期、照片与音乐路径
+       =============================================================== */
+    const CONFIG = {
+      // 结婚日期：用于实时计数和默认问答答案
+      weddingDate: "2021-11-30T00:00:00+08:00",
+
+      // 背景音乐路径。把你的 mp3 放到 assets/audio/ 后改成对应路径。
+      // 留空则页面静默运行，不影响其它功能。
+      musicSrc: "assets/audio/back.flac",
+
+      // 开发预览时设为 true，会出现“跳过验证”按钮；
+      // 正式发送前请改成 false。
+      previewMode: true,
+
+      // 打字机速度（毫秒/字）。数字越小越快。
+      typeSpeed: 32,
+
+      // 照片路径。留空会使用内置示例占位图。
+      // 例如："assets/images/then.jpg"
+      photos: {
+        then: "assets/images/then.jpg",
+        now: "assets/images/now.jpg",
+        ending: "assets/images/end.jpg"
+      },
+
+      // 年轮里五年的内容：[年份标题, 小标题, 正文]
+      years: [
+        {
+          year: "第 1 年 · 2021",
+          title: "示例：我们有了第一个共同的家",
+          text: "把这一年的小事写在这里。可以是一次搬家、一顿糊掉的晚饭，或者某个只属于你们的瞬间。"
+        },
+        {
+          year: "第 2 年 · 2022",
+          title: "示例：学会了在争吵后先递一杯水",
+          text: "真正的生活不是没有摩擦，而是摩擦之后，我们还是选择站在同一边。"
+        },
+        {
+          year: "第 3 年 · 2023",
+          title: "示例：一起去了那座一直想去的城市",
+          text: "照片里是风景，照片外是你在旁边说：下次还来。"
+        },
+        {
+          year: "第 4 年 · 2024",
+          title: "示例：平凡日子有了自己的节奏",
+          text: "固定的晚餐、固定的散步路线、固定的那个人。原来安稳也是一种浪漫。"
+        },
+        {
+          year: "第 5 年 · 2025",
+          title: "示例：第五年，我们依然会为对方留灯",
+          text: "五年不是终点，是我们终于知道，往后的每一天都要继续一起过。"
+        }
+      ],
+
+      // 解锁问题：可写多个答案变体，系统会忽略空格和常见标点
+      question: {
+        label: "哪一天，我们成了“我们”？",
+        hint: "提示：我们的结婚纪念日",
+        answers: ["2021-05-20", "20210520", "5月20日", "0520"],
+        success: "答对啦，正在为你拆开信件……",
+        wrong: "再想想～提示：我们的结婚纪念日"
+      },
+
+      // 你的信：换行会被保留，建议用空行分段
+      letter: `亲爱的你：
+
+这是我们结婚的第五年。写这封信的时候，我忽然发现，那些曾经以为会忘记的日子，其实都好好的留在我们身上。
+
+还记得我们刚在一起的时候，什么都新鲜，连沉默都显得有点紧张。后来我们慢慢学会了一起买菜、一起等雨停、一起在深夜里聊到忘记时间。原来爱情不只是心跳，也是把这些普通的日子，过成我们独有的样子。
+
+谢谢你在这五年里，陪我经历了那么多不轻松的时刻，也把那么多小小的快乐变得值得记住。你让我知道，所谓家的意思，就是无论走多远，都有一个地方、一个人，在等着你回去。
+
+第五年是木婚。木头的年轮会一圈圈往外长，我们的日子也一样，会一年一年，越来越稳，也越来越深。
+
+往后的日子，还想和你一起吃饭、一起散步、一起看很多很多场电影。还想在很多年以后，再对你说一次：我依然选择你。
+
+我爱你。
+
+—— 一直爱你的我`
+    };
+
+    /* ===============================================================
+       ② 工具函数与示例图
+       =============================================================== */
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function placeholder(label, from, to) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
+          </linearGradient>
+        </defs>
+        <rect width="1200" height="900" fill="url(#g)"/>
+        <g fill="none" stroke="#fffaf0" stroke-opacity="0.22" stroke-width="18">
+          <circle cx="600" cy="450" r="300"/><circle cx="600" cy="450" r="235"/>
+          <circle cx="600" cy="450" r="170"/><circle cx="600" cy="450" r="105"/>
+        </g>
+        <text x="600" y="470" text-anchor="middle" font-family="serif" font-size="76" fill="#fffaf0">${label}</text>
+        <text x="600" y="545" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#fffaf0" opacity="0.75">把这里换成你们的照片</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function normalized(value) {
+      return String(value).toLowerCase().replace(/[\s\-\/\.年月日的第天，,]/g, "");
+    }
+
+    function reveal(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      section.hidden = false;
+      requestAnimationFrame(() => section.classList.add("is-visible"));
+      setTimeout(() => section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 80);
+    }
+
+    function hide(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      section.classList.remove("is-visible");
+      section.hidden = true;
+    }
+
+    /* ===============================================================
+       ③ 初始化示例内容（用户后续替换 CONFIG 即可）
+       =============================================================== */
+    function initContent() {
+      $("#bgm").src = CONFIG.musicSrc || "";
+      $("#coverMeta").textContent = `EST. ${CONFIG.weddingDate.slice(0, 4)} · 一起走到今天`;
+      $("#questionLabel").textContent = CONFIG.question.label;
+      $("#questionHint").textContent = CONFIG.question.hint;
+
+      $("#oldPhoto").src = CONFIG.photos.then || placeholder("THEN", "#8b9a72", "#5f6f4d");
+      $("#newPhoto").src = CONFIG.photos.now || placeholder("NOW", "#c5a15c", "#8a6a3d");
+      $("#endingPhoto").src = CONFIG.photos.ending || placeholder("FIVE YEARS", "#8a6a3d", "#6f7f57");
+
+      if (CONFIG.previewMode) $("#previewSkip").hidden = false;
+
+      updateRing(0);
+    }
+
+    /* ===============================================================
+       ④ 封面：点击开启并播放音乐
+       =============================================================== */
+    $("#openBtn").addEventListener("click", () => {
+      const bgm = $("#bgm");
+      if (CONFIG.musicSrc) {
+        bgm.volume = 0.55;
+        bgm.play().catch(() => {
+          // 音乐文件不存在或浏览器拒绝播放时，静默降级，不影响页面
+        });
+      }
+      hide("cover");
+      reveal("memories");
+    });
+
+    // 年轮看完 → 照片对比 → 问答解锁
+    $("#memoriesNext").addEventListener("click", () => reveal("compare"));
+    $("#compareNext").addEventListener("click", () => reveal("unlock"));
+
+    /* ===============================================================
+       ⑤ 年轮交互
+       =============================================================== */
+    function updateRing(index) {
+      const item = CONFIG.years[index];
+      if (!item) return;
+      $$(".ring").forEach((ring) => ring.classList.toggle("active", Number(ring.dataset.index) === index));
+      $("#ringYear").textContent = item.year;
+      $("#ringTitle").textContent = item.title;
+      $("#ringText").textContent = item.text;
+      const detail = $("#ringDetail");
+      detail.classList.remove("swap");
+      void detail.offsetWidth;
+      detail.classList.add("swap");
+    }
+
+    $$(".ring").forEach((ring) => {
+      const index = Number(ring.dataset.index);
+      ring.addEventListener("click", () => updateRing(index));
+      ring.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          updateRing(index);
+        }
+      });
+    });
+
+    /* ===============================================================
+       ⑥ Then & Now 拖动对比
+       =============================================================== */
+    const compareRange = $("#compareRange");
+    function updateCompare(value) {
+      $("#newClip").style.clipPath = `inset(0 0 0 ${value}%)`;
+      $("#compareHandle").style.left = `${value}%`;
+    }
+    compareRange.addEventListener("input", (event) => updateCompare(event.target.value));
+    updateCompare(compareRange.value);
+
+    /* ===============================================================
+       ⑦ 问答解锁
+       =============================================================== */
+    const acceptedAnswers = CONFIG.question.answers.map(normalized);
+
+    $("#questionForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = normalized($("#answer").value);
+      const feedback = $("#answerFeedback");
+      if (acceptedAnswers.includes(value)) {
+        feedback.textContent = CONFIG.question.success;
+        $("#questionForm").reset();
+        setTimeout(() => reveal("letter"), reduceMotion ? 0 : 700);
+      } else {
+        feedback.textContent = CONFIG.question.wrong;
+      }
+    });
+
+    $("#previewSkip").addEventListener("click", () => reveal("letter"));
+
+    /* ===============================================================
+       ⑧ 信封开启 + 打字机
+       =============================================================== */
+    let typeTimer = null;
+    let typeIndex = 0;
+    let typeChars = [];
+
+    function finishTyping() {
+      clearTimeout(typeTimer);
+      $("#typeTarget").textContent = CONFIG.letter;
+      $("#typeTarget").classList.remove("is-typing");
+      $("#skipType").hidden = true;
+      $("#toEnding").hidden = false;
+    }
+
+    function typeNext() {
+      if (typeIndex >= typeChars.length) {
+        $("#typeTarget").classList.remove("is-typing");
+        $("#skipType").hidden = true;
+        $("#toEnding").hidden = false;
+        return;
+      }
+      $("#typeTarget").textContent += typeChars[typeIndex];
+      typeIndex += 1;
+      typeTimer = setTimeout(typeNext, Math.max(8, CONFIG.typeSpeed));
+    }
+
+    function startLetter() {
+      $("#letterPaper").hidden = false;
+      const target = $("#typeTarget");
+      target.textContent = "";
+      target.classList.add("is-typing");
+      typeChars = Array.from(CONFIG.letter);
+      typeIndex = 0;
+      clearTimeout(typeTimer);
+
+      if (reduceMotion || CONFIG.typeSpeed <= 0) {
+        finishTyping();
+      } else {
+        typeTimer = setTimeout(typeNext, 350);
+      }
+    }
+
+    function openEnvelope() {
+      const envelope = $("#envelope");
+      if (envelope.classList.contains("is-open")) return;
+      envelope.classList.add("is-open");
+      setTimeout(() => {
+        envelope.hidden = true;
+        startLetter();
+      }, reduceMotion ? 0 : 720);
+    }
+
+    $("#envelope").addEventListener("click", openEnvelope);
+    $("#envelope").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEnvelope();
+      }
+    });
+    $("#skipType").addEventListener("click", finishTyping);
+
+    /* ===============================================================
+       ⑨ 结尾：实时天数计数
+       =============================================================== */
+    let counterTimer = null;
+    const weddingTime = new Date(CONFIG.weddingDate).getTime();
+
+    function updateCounter() {
+      if (Number.isNaN(weddingTime)) {
+        $("#counter").textContent = "把结婚日期填好，这里就会开始计数";
+        return;
+      }
+      const diff = Math.max(0, Date.now() - weddingTime);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const minutes = Math.floor((diff % 3600000) / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      $("#counter").textContent = `${days} 天 ${pad(hours)} 时 ${pad(minutes)} 分 ${pad(seconds)} 秒`;
+    }
+
+    $("#toEnding").addEventListener("click", () => {
+      reveal("ending");
+      updateCounter();
+      clearInterval(counterTimer);
+      counterTimer = setInterval(updateCounter, 1000);
+    });
+
+    /* ===============================================================
+       ⑩ 再读一遍：回到封面并重置状态
+       =============================================================== */
+    $("#restartBtn").addEventListener("click", () => {
+      clearInterval(counterTimer);
+      clearTimeout(typeTimer);
+      $("#bgm").pause();
+      $("#bgm").currentTime = 0;
+      ["memories", "compare", "unlock", "letter", "ending"].forEach(hide);
+      $("#envelope").hidden = false;
+      $("#envelope").classList.remove("is-open");
+      $("#letterPaper").hidden = true;
+      $("#typeTarget").textContent = "";
+      $("#typeTarget").classList.remove("is-typing");
+      $("#toEnding").hidden = true;
+      $("#answerFeedback").textContent = "";
+      reveal("cover");
+    });
+
+    /* ===============================================================
+       ⑪ 顶部进度条
+       =============================================================== */
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      $("#progressBar").style.width = `${ratio * 100}%`;
+    }
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+
+    /* ===============================================================
+       ⑫ 背景：飘落的叶子与微光（移动端自动减少数量）
+       =============================================================== */
+    const canvas = $("#ambient");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let ambientFrame = null;
+    const leafColors = ["rgba(160,132,83,0.36)", "rgba(111,127,87,0.3)", "rgba(201,162,39,0.24)"];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(46, Math.max(16, Math.floor(window.innerWidth / 28)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 3 + Math.random() * 6,
+        vy: 0.25 + Math.random() * 0.55,
+        vx: -0.15 + Math.random() * 0.3,
+        angle: Math.random() * Math.PI * 2,
+        spin: -0.01 + Math.random() * 0.02,
+        phase: Math.random() * Math.PI * 2,
+        color: leafColors[Math.floor(Math.random() * leafColors.length)]
+      }));
+    }
+
+    function drawAmbient() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles.forEach((p) => {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.y * 0.01 + p.phase) * 0.25;
+        p.angle += p.spin;
+        if (p.y > window.innerHeight + 20) {
+          p.y = -20;
+          p.x = Math.random() * window.innerWidth;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ambientFrame = requestAnimationFrame(drawAmbient);
+    }
+
+    if (!reduceMotion) {
+      resizeCanvas();
+      drawAmbient();
+      window.addEventListener("resize", resizeCanvas);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          cancelAnimationFrame(ambientFrame);
+        } else {
+          cancelAnimationFrame(ambientFrame);
+          drawAmbient();
+        }
+      });
+    }
+
+    /* 启动 */
+    initContent();
+    updateProgress();
+  </script>
+</body>
+</html>
